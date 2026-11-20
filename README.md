@@ -41,7 +41,7 @@
 | 手机上的 Telegram | 群聊入口 | 必须 | 免费 |
 | **Claude Pro/Max** 订阅 | `claude auth login`，主 bot | 必须（主 bot） | 你已有 |
 | **ChatGPT** 订阅（Plus/Pro 等） | `codex login`，Codex bot。要先在 ChatGPT → 设置 → 安全 里打开"设备代码登录" | 想要 Codex 就需要 | 已有就不花钱 |
-| **SuperGrok 或 X Premium+** | `grok` 登录，Grok bot | 想要 Grok 就需要 | 付费订阅；也可以用 xAI API key 按量付费 |
+| **The X Subscription：Plus 或更高**（老的 SuperGrok / X Premium+ 也行） | `grok` 登录，Grok bot | 想要 Grok 就需要 | Plus $8/月（年付 $80），包含 Grok Build；目前没有学生优惠。也可以用 xAI API key 按量付费 |
 | 一个 **Google 账号** | `agy`（Antigravity）登录，"Gemini" bot | 想要 Gemini 就需要 | 免费账号就能用，额度按周刷新；AI Pro 额度更高 |
 | 每个 bot 一个 **BotFather token** | 每个 bot 在群里有独立身份 | 必须 | 免费 |
 | （可选）**Tailscale** 账号 + 手机装 Tailscale app | agent 做好的网页，以私有链接的形式发给你 | 想要链接就需要 | 免费 |

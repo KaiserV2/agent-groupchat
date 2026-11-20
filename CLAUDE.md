@@ -63,7 +63,7 @@ If one installer fails (for example Grok's), the others still finish. Fix that o
 |---|---|---|
 | Claude Code | `claude auth login` | Claude Pro/Max (`--console` = API billing instead) |
 | Codex | `codex login --device-auth` (or plain `codex login`) | ChatGPT plan; device-code login must be enabled in ChatGPT → Settings → Security |
-| Grok Build | `grok` → finish the browser login → `/exit` | SuperGrok or X Premium+ (or `XAI_API_KEY` in secrets.env) |
+| Grok Build | `grok` → finish the browser login → `/exit` | The X Subscription, Plus ($8/mo) or higher; legacy SuperGrok / X Premium+ also work (or `XAI_API_KEY` in secrets.env) |
 | Antigravity | `agy` → "Google OAuth" → paste the code back → `/exit` | any Google account (AI Pro gets higher limits) |
 | GitHub (optional) | `gh auth login` | lets agents push code |
 

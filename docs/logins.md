@@ -32,7 +32,7 @@ claude auth status --text    # 确认已登录
 
 ## Grok Build（xAI）
 
-需要 **SuperGrok** 或 **X Premium+** 订阅。
+需要 **The X Subscription 的 Plus（$8/月）或更高档**，这是 2026-10-12 起 Grok 的新订阅体系；之前订阅了 SuperGrok 或 X Premium+ 的老用户也可以用。目前没有学生优惠。
 ```bash
 grok          # 第一次启动会打开浏览器登录；登录完回到终端
 /exit         # 退出（或者按 Ctrl+C）
