@@ -1,0 +1,13 @@
+# Machine-local state written by the setup (progress notes, logs). Never commit.
+local/
+
+# Secrets never live in this repo. The real file is ~/agent-hub/secrets.env inside WSL.
+secrets.env
+*.secrets.env
+agent.env
+detected.json
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
