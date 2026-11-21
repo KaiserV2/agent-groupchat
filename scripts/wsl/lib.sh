@@ -17,11 +17,19 @@ ok()   { printf '%s OK%s %s\n' "$_c_ok" "$_c_off" "$*"; }
 warn() { printf '%sWARN%s %s\n' "$_c_warn" "$_c_off" "$*" >&2; }
 die()  { printf '%sERROR%s %s\n' "$_c_err" "$_c_off" "$*" >&2; exit 1; }
 
-need_root() { [[ ${EUID} -eq 0 ]] || die "This step must run as root (step.ps1 does this with: wsl -u root)."; }
+need_root() { [[ ${EUID} -eq 0 ]] || die "This step must run as root (step.ps1 / step.sh take care of that)."; }
 need_user() { [[ ${EUID} -ne 0 ]] || die "Do NOT run this step as root. Run it as your normal Linux user."; }
 
 # Home directory of a named Linux user (for root scripts that act on the user's files).
 user_home() { getent passwd "$1" | cut -d: -f6; }
+
+# True inside WSL; false on a normal Linux server (the scripts support both).
+is_wsl() {
+  [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null
+}
+
+# True when `sudo` works without a password prompt.
+has_passwordless_sudo() { command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; }
 
 # Make `systemctl --user` work even when we were started by `wsl.exe --exec`
 # (that path doesn't always set up the session environment variables).

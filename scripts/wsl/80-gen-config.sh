@@ -5,5 +5,5 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need_user
 ensure_user_path
 
-py="$(ductor_python)" || die "ductor is not installed. Run: step.ps1 user-tools"
+py="$(ductor_python)" || die "ductor is not installed. Run the user-tools step."
 exec "$py" "$SCRIPT_DIR/gen_config.py" "$@"

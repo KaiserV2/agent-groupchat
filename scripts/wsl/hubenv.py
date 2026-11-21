@@ -40,7 +40,7 @@ class BotSpec:
 def load_env(path: Path = SECRETS) -> dict[str, str]:
     """Parse KEY=value lines. Tolerates a UTF-8 BOM, CRLF, quotes and `export `."""
     if not path.is_file():
-        raise SystemExit(f"Missing {path}. Create it first: step.ps1 secrets")
+        raise SystemExit(f"Missing {path}. Create it first with the secrets step")
     out: dict[str, str] = {}
     for raw in path.read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()

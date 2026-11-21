@@ -12,6 +12,7 @@
 
 - **同一个 bot 开一个新的并行会话**：`/session@peiqing_claude_bot 调研一下 X`
   它会起一个名字，比如 `firmowl`，之后用 `@firmowl 再补充一下 Y` 接着跟这个会话聊。原来的上下文不受影响。`/sessions@bot` 可以管理这些会话。
+- **指定会话用哪家模型**：`/session@peiqing_claude_bot @codex 修这个 bug`、`/session@bot @opus ……`、`/session@bot @antigravity ……`。前提是这台机器上对应的 CLI 已经登录。
 - **再加一个常驻的 bot**（群里多一个 @ 对象）：先在 @BotFather 里建一个新 bot，再让 Claude Code（或者你自己）把它的 token 填进 `secrets.env` 里空着的 `SUBn_*`，最后运行 `step.ps1 gen-config` 和 `step.ps1 service`，几秒钟就会上线。
 
 ## 文件和链接

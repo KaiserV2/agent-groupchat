@@ -24,6 +24,8 @@
     tailscale-serve    publish ~/agent-hub/public over Tailscale HTTPS
     harden             cut the distro off from C:\ and Windows programs (recommended)
     unharden           undo harden
+    agent-sudo         root mode: agents may use sudo without a password (inside the distro)
+    agent-sudo-off     undo root mode
     restart-wsl        restart the distro
     logs               last 200 lines of the ductor log
 
@@ -35,7 +37,7 @@ param(
     [ValidateSet('preflight', 'wsl-engine', 'create-distro', 'open-terminal', 'linux-user', 'sync',
         'root-base', 'user-tools', 'status', 'secrets', 'detect-ids', 'gen-config', 'gen-config-dry',
         'service', 'keepalive', 'tailscale-install', 'tailscale-serve', 'harden', 'unharden',
-        'restart-wsl', 'logs')]
+        'agent-sudo', 'agent-sudo-off', 'restart-wsl', 'logs')]
     [string]$Step,
     [string]$Distro = 'agenthub',
     [string]$BaseImage = 'Ubuntu-24.04'
@@ -376,6 +378,16 @@ switch ($Step) {
         if ($code -ne 0) { exit $code }
         Restart-Distro
         Exit-With 0 'Windows drives are mounted again under /mnt/c. Run step.ps1 harden when done.'
+    }
+
+    'agent-sudo' {
+        $u = Get-RequiredLinuxUser
+        Exit-With (Invoke-HubScript -User $u -Name '65-agent-sudo.sh' -ScriptArgs @($u) -AsRoot) 'step.ps1 gen-config, then step.ps1 service (tells the agents they have root)'
+    }
+
+    'agent-sudo-off' {
+        $u = Get-RequiredLinuxUser
+        Exit-With (Invoke-HubScript -User $u -Name '65-agent-sudo.sh' -ScriptArgs @($u, '--undo') -AsRoot) 'step.ps1 gen-config, then step.ps1 service'
     }
 
     'restart-wsl' {

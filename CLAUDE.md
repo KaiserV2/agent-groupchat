@@ -1,7 +1,10 @@
 # agent-groupchat: setup runbook for Claude Code
 
-> **Where this runbook applies:** Claude Code running on the owner's **Windows PC** (the machine that will host the bots).
-> If you are anywhere else (a cloud session, a Mac, or inside the `agenthub` WSL distro itself), **do not run setup steps**. Only read or edit files when asked.
+> **Where this runbook applies:** Claude Code running either
+> - on the owner's **Windows PC** → follow **Phases** below, or
+> - on a **Linux server the owner reaches over SSH** (Ubuntu/Debian, not WSL) → follow **Linux server mode** at the end.
+>
+> Anywhere else (a cloud session, a Mac, or inside the `agenthub` WSL distro itself), **do not run setup steps**. Only read or edit files when asked.
 
 ## What you are building
 
@@ -98,6 +101,35 @@ Explain: the agents run with permission prompts off, so this cuts the distro off
 
 ### Phase 11: Acceptance test (HUMAN)
 Run the checklist at the end of `docs/daily-usage.md`: long task with progress updates, file in, file out, link, shared memory across bots, delegation between bots, reboot survival. Record the results in `local\progress.md`.
+
+### Optional: root mode
+The owner wants agents to be able to use root. `S agent-sudo` gives the Linux user passwordless sudo inside the distro, then `S gen-config` and `S service` tell the agents. Undo with `S agent-sudo-off`.
+
+## Linux server mode (Ubuntu/Debian over SSH)
+
+Use this when you run **on a Linux server** that the owner reaches by SSH, with no screen (e.g. a lab machine). It uses the same scripts, minus everything Windows/WSL (no keep-alive task, no hardening: the server is always on, and linger keeps ductor running after SSH logout). Details for the owner are in `docs/linux-server.md`.
+
+Shorthand: `L <step>` = `bash scripts/linux/step.sh <step>`, run from this repo's folder as the owner's normal user (never root, never with sudo in front).
+
+What changes compared with Windows:
+- **No Notepad and no browser on the server.** The owner does logins and secrets in their own SSH terminal (a second SSH window or a tmux pane) and opens login links on their laptop or phone. Tell them exactly what to type.
+- **Root steps** print `ACTION FOR YOU` with the command to run, because you can't type a sudo password. After root mode is on, they run without prompts.
+- **This server needs its own Telegram bots.** One bot token can only be used by one machine at a time; two machines polling the same token kick each other off (Telegram 409 Conflict). Create new bots (e.g. `peiqing_lab_claude_bot`) and add them to the same group as the home bots.
+- Ground rules 1, 2, 5, 6 and 7 still apply. Keep progress notes in `local/progress.md`.
+
+Steps:
+1. `L preflight`. Report the OS, the Python version, whether sudo is passwordless, and whether apt exists.
+2. **Root mode** (the owner asked for it): **HUMAN** runs `bash scripts/linux/step.sh agent-sudo` in their SSH terminal and enters the sudo password once. After that you can run every root step yourself, and the agents can use sudo.
+3. `L root-base`. On a shared server it does not run a full `apt upgrade` unless `FULL_UPGRADE=1`.
+4. `L user-tools`, then `L status`. If the system Python is older than 3.11, it installs a private Python 3.12 via uv automatically.
+5. **HUMAN logins** in their SSH terminal (see `docs/linux-server.md`): `claude auth login`, `codex login --device-auth`, `grok` (if it can't log in without a local browser, use `XAI_API_KEY` or skip Grok), `agy`, optionally `gh auth login`. Then `L status`.
+6. **HUMAN Telegram**: new bots for this server in @BotFather with `/setprivacy` → Disable, added to the existing group. Then a message in the group and `/start` to each new bot.
+7. `L secrets` → **HUMAN**: `nano ~/agent-hub/secrets.env` (or `scp` from the laptop) and paste the new tokens.
+8. `L detect-ids` → `L gen-config-dry` → `L gen-config`.
+9. `L service`. Then have the owner test from Telegram: `/status@<new bot>` and an @mention in the group.
+10. Optional private links: `L tailscale-install` → **HUMAN**: `sudo tailscale up --hostname=agenthub-<host>` and open the link → `L tailscale-serve` → `L gen-config` → `L service`.
+
+Changing things later works as on Windows with `L` instead of `S`. `L restart` restarts ductor.
 
 ## Changing things later
 - Add, remove or rename a bot, or change a model or provider: edit `secrets.env` (`S secrets`), then `S gen-config`, then `S service`.

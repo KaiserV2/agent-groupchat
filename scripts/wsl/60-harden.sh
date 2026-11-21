@@ -7,6 +7,7 @@
 # Takes effect after the distro restarts (step.ps1 harden does that for you).
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need_root
+is_wsl || die "Hardening only applies to the WSL setup (there is no Windows side on a Linux server)."
 
 USER_NAME="${1:-}"
 MODE="${2:-apply}"

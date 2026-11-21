@@ -15,13 +15,18 @@ echo "distro : $(. /etc/os-release && echo "$PRETTY_NAME")"
 echo "user   : $(id -un)   home: $HOME"
 echo "pid 1  : $(ps -p 1 -o comm=)   systemd: $(systemctl is-system-running 2>/dev/null)"
 echo "linger : $(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)"
-if [[ -d /mnt/c/Windows ]]; then echo "windows drives: mounted (/mnt/c)"; else echo "windows drives: not mounted (hardened)"; fi
+if is_wsl; then
+  if [[ -d /mnt/c/Windows ]]; then echo "where  : WSL, Windows drives mounted (/mnt/c)"; else echo "where  : WSL, hardened (no Windows drives)"; fi
+else
+  echo "where  : Linux server $(hostname)"
+fi
+if has_passwordless_sudo; then echo "sudo   : passwordless (agents can use root)"; else echo "sudo   : needs a password (agents cannot use root)"; fi
 
 section "Tools"
 for t in node npm pipx claude codex grok agy gemini ductor gh tailscale; do
   if have "$t"; then
     case "$t" in
-      ductor) v="$(pipx list --short 2>/dev/null | awk '$1=="ductor"{print $2}')" ;;
+      ductor) v="$("$(ductor_python)" -c 'import importlib.metadata as m; print(m.version("ductor"))' 2>/dev/null)" ;;
       *) v="$("$t" --version 2>/dev/null | head -n1)" ;;
     esac
     printf '  %-9s %s\n' "$t" "${v:-installed}"

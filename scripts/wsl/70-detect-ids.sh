@@ -6,7 +6,7 @@ need_user
 ensure_user_bus
 
 if systemctl --user is-active --quiet ductor 2>/dev/null; then
-  log "Stopping ductor while we read Telegram updates (it will be started again by step.ps1 service)"
+  log "Stopping ductor while we read Telegram updates (the service step starts it again)"
   systemctl --user stop ductor
 fi
 exec python3 "$SCRIPT_DIR/tg_detect.py" "$@"

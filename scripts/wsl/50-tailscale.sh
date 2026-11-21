@@ -36,7 +36,7 @@ case "${1:-}" in
     chown "$USER_NAME:$USER_NAME" "$USER_HOME/agent-hub/public_base_url"
     tailscale serve status || true
     ok "Links will look like: https://$host/<folder>/   (open them on a device logged in to the same Tailscale account)"
-    echo "Next: step.ps1 gen-config, then step.ps1 service (teaches the agents the link format)."
+    echo "Next: the gen-config step, then the service step (teaches the agents the link format)."
     ;;
   off)
     tailscale serve reset || true

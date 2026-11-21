@@ -7,10 +7,10 @@ need_user
 ensure_user_path
 ensure_user_bus
 
-command -v ductor >/dev/null 2>&1 || die "ductor is not installed. Run: step.ps1 user-tools"
-[[ -f $HOME/.ductor/config/config.json ]] || die "No ductor config yet. Run: step.ps1 gen-config"
+command -v ductor >/dev/null 2>&1 || die "ductor is not installed. Run the user-tools step."
+[[ -f $HOME/.ductor/config/config.json ]] || die "No ductor config yet. Run the gen-config step."
 [[ $(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null) == yes ]] \
-  || die "systemd linger is off (the bots would stop when no terminal is open). Run: step.ps1 root-base"
+  || die "systemd linger is off (the bots would stop when no terminal is open). Run the root-base step."
 
 # Drop-in: optional env file with API keys (the leading '-' makes it optional).
 dropin_dir="$HOME/.config/systemd/user/ductor.service.d"

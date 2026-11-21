@@ -74,16 +74,42 @@ install_gemini_cli() {
   link_into_local_bin gemini && gemini --version
 }
 
+ductor_installed_version() {
+  local py
+  py="$(ductor_python 2>/dev/null)" || return 0
+  "$py" -c 'import importlib.metadata as m; print(m.version("ductor"))' 2>/dev/null || true
+}
+
+# ductor needs Python >= 3.11. Older distros (e.g. Ubuntu 22.04 ships 3.10) get a private
+# Python 3.12 through uv; nothing system-wide is changed.
+pipx_python_args() {
+  if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'; then
+    return 0
+  fi
+  if ! command -v uv >/dev/null 2>&1; then
+    log "System Python is older than 3.11; installing uv to get a private Python 3.12" >&2
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh >&2
+    hash -r
+  fi
+  uv python install 3.12 >&2
+  printf -- '--python\n%s\n' "$(uv python find 3.12)"
+}
+
 install_ductor() {
   pipx ensurepath >/dev/null 2>&1 || true
   local current
-  current="$(pipx list --short 2>/dev/null | awk '$1=="ductor"{print $2}')"
+  current="$(ductor_installed_version)"
+  local -a pyargs=()
+  mapfile -t pyargs < <(pipx_python_args)
   if [[ $DUCTOR_VERSION == latest ]]; then
-    if [[ -n $current ]]; then pipx upgrade ductor; else pipx install ductor; fi
+    if [[ -n $current ]]; then pipx upgrade ductor; else pipx install "${pyargs[@]}" ductor; fi
   elif [[ $current != "$DUCTOR_VERSION" ]]; then
-    pipx install --force "ductor==${DUCTOR_VERSION}"
+    pipx install --force "${pyargs[@]}" "ductor==${DUCTOR_VERSION}"
   fi
-  link_into_local_bin ductor && pipx list --short | grep '^ductor '
+  link_into_local_bin ductor || return 1
+  current="$(ductor_installed_version)"
+  [[ -n $current ]] || return 1
+  echo "ductor $current"
 }
 
 step "Claude Code" install_claude
@@ -96,7 +122,7 @@ step "ductor (Telegram bridge)" install_ductor
 echo
 if ((${#failures[@]})); then
   warn "Some installs failed: ${failures[*]}"
-  warn "Fix the error shown above for each, then run 'step.ps1 user-tools' again (it skips what is already installed)."
+  warn "Fix the error shown above for each, then run the user-tools step again (it skips what is already installed)."
   exit 1
 fi
 ok "All tools installed. Next: logins (see docs/logins.md)."

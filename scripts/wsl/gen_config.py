@@ -14,10 +14,12 @@ after editing secrets.env. Never prints tokens.
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -115,6 +117,45 @@ def pick_model(spec: BotSpec, existing: dict) -> str:
     return default_model(spec.provider)
 
 
+def is_wsl() -> bool:
+    if os.environ.get("WSL_DISTRO_NAME"):
+        return True
+    try:
+        return "microsoft" in Path("/proc/sys/kernel/osrelease").read_text().lower()
+    except OSError:
+        return False
+
+
+def has_passwordless_sudo() -> bool:
+    if not shutil.which("sudo"):
+        return False
+    try:
+        return subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def environment_note() -> str:
+    """Tells the agents where they run and what they may touch (WSL on the home PC vs a Linux server)."""
+    if is_wsl():
+        note = "You run headless (no GUI) inside the dedicated WSL2 Ubuntu distro `agenthub` on the owner's Windows PC."
+        if Path("/mnt/c/Windows").exists():
+            note += " Windows drives are mounted under /mnt/c; don't touch them unless the owner asks."
+        else:
+            note += " Windows drives and Windows programs are not reachable from here, on purpose."
+    else:
+        note = (
+            f"You run headless on the Linux server `{socket.gethostname()}` as user `{getpass.getuser()}`. "
+            "Other people may use this machine: leave their files, processes and GPUs alone, and check with the "
+            "owner before reboots, driver or kernel changes, or anything else that affects other users."
+        )
+    if has_passwordless_sudo():
+        note += " You have passwordless sudo (root); use it whenever a task needs it."
+    else:
+        note += " You do not have sudo; if a task needs root, tell the owner the exact command to run."
+    return note
+
+
 def render_managed_block(env: dict[str, str], specs: list[BotSpec], detected: dict) -> str:
     template = SHARED_TEMPLATE.read_text(encoding="utf-8")
     block = template.split(START, 1)[1].split(END, 1)[0]
@@ -136,17 +177,12 @@ def render_managed_block(env: dict[str, str], specs: list[BotSpec], detected: di
     else:
         links = "link hosting is not set up yet, so send HTML pages as files with `<file:...>` instead."
 
-    if Path("/mnt/c/Windows").exists():
-        hardening = "Windows drives are mounted under /mnt/c. Don't touch them unless the owner asks."
-    else:
-        hardening = "Windows drives and Windows programs are not reachable from here, on purpose."
-
     values = {
         "AGENT_LIST": ", ".join(agents),
         "OWNER_NAME": env.get("OWNER_NAME", "").strip() or "the owner",
         "REPLY_LANGUAGE": env.get("REPLY_LANGUAGE", "").strip() or "the owner's language",
         "LINKS_BLOCK": links,
-        "HARDENING_NOTE": hardening,
+        "ENVIRONMENT_NOTE": environment_note(),
     }
     for key, value in values.items():
         block = block.replace("{{" + key + "}}", value)
@@ -192,7 +228,7 @@ def main() -> int:
     detected = load_detected()
     user_ids = parse_id_list(env.get("TG_USER_ID", "")) or ([detected["user_id"]] if detected.get("user_id") else [])
     if not user_ids:
-        print("No Telegram user id yet. Run 'step.ps1 detect-ids' (or set TG_USER_ID in secrets.env).")
+        print("No Telegram user id yet. Run the detect-ids step (or set TG_USER_ID in secrets.env).")
         return 2
     group_ids = parse_id_list(env.get("TG_GROUP_ID", "")) or ([detected["group_id"]] if detected.get("group_id") else [])
     if not group_ids:
@@ -310,7 +346,7 @@ def main() -> int:
     print(f"SHAREDMEMORY.md  : {shared_state}")
     if api_lines:
         print(f"Wrote {AGENT_ENV} (loaded by the ductor service)")
-    print("Next: step.ps1 service   (installs or restarts the ductor service)")
+    print("Next: the service step (installs or restarts the ductor service)")
     return 0
 
 

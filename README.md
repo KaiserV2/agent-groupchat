@@ -31,6 +31,12 @@
 
 装的过程中，任何 token 或密码**都不要发给 Claude Code**。它会帮你在 Notepad 里打开一个私密文件，你自己粘贴进去。
 
+### 在只能 SSH 的 Linux 服务器上（比如实验室的机器）
+SSH 进去，clone 这个 repo，运行 `claude`，然后说 **"按 CLAUDE.md 的 Linux server mode 帮我装"**。服务器要用**另外新建的 bot**，因为一个 token 同一时间只能在一台机器上用。这些新 bot 可以拉进同一个群。详见 [docs/linux-server.md](docs/linux-server.md)。
+
+### root 模式（可选）
+想让 agent 能用 sudo：Windows 上运行 `step.ps1 agent-sudo`，Linux 服务器上运行 `bash scripts/linux/step.sh agent-sudo`，然后重新跑 `gen-config` 和 `service`。
+
 ---
 
 ## 你需要准备什么
@@ -100,7 +106,9 @@ docs/telegram-setup.md    手机上建 bot、建群的详细步骤
 docs/logins.md            每个 CLI 怎么登录，以及常见的坑
 docs/daily-usage.md       日常用法 + 验收清单
 docs/troubleshooting.md   常见问题
-scripts/windows/step.ps1  所有步骤的统一入口
-scripts/wsl/              在 WSL 里执行的安装、配置、检查脚本
+docs/linux-server.md      在只能 SSH 的 Linux 服务器上安装
+scripts/windows/step.ps1  Windows 上所有步骤的统一入口
+scripts/linux/step.sh     Linux 服务器上所有步骤的统一入口
+scripts/wsl/              在 WSL / Linux 里执行的安装、配置、检查脚本（两种模式共用）
 templates/                secrets.env 模板、共享记忆模板
 ```
